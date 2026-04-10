@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>公民基本权利·教师端（错题统计）</title>
+<style>
+*{box-sizing:border-box;font-family:"Microsoft YaHei",sans-serif}
+body{background:#f7f9fc;padding:20px}
+.container{max-width:900px;margin:0 auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 0 12px rgba(0,0,0,0.1)}
+h1{text-align:center;color:#c0392b}
+.stats{margin:24px 0}
+.q-item{padding:10px 14px;background:#f1f5f9;border-radius:8px;margin-bottom:10px}
+.q-title{font-weight:bold}
+.q-count{color:#c0392b;font-weight:bold;margin-left:10px}
+.stu-list{margin-top:8px;font-size:14px;color:#555}
+.clear-btn{background:#c0392b;color:#fff;padding:8px 14px;border:none;border-radius:6px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>教师端·全班错题统计</h1>
+  <p>实时显示每道题做错的学生人数，用于针对性讲解</p>
+  <button class="clear-btn" onclick="clearAllData()">清空所有统计数据</button>
+  <div class="stats" id="stats"></div>
+</div>
+
+<script>
+function loadStats(){
+  const box=document.getElementById("stats");
+  const records=JSON.parse(localStorage.getItem("teacherData")||"[]");
+  const qs=["q1","q2","q3","q4","q5","q6","q7","q8","q9"];
+  const qName={
+    q1:"选举权和被选举权",
+    q2:"出版自由",
+    q3:"监督权",
+    q4:"人身自由不受侵犯",
+    q5:"荣誉权",
+    q6:"私有财产",
+    q7:"休息权",
+    q8:"受教育是义务",
+    q9:"文化活动自由"
+  };
+  const errCount={};
+  const errStu={};
+  qs.forEach(q=>{errCount[q]=0;errStu[q]=[]});
+  records.forEach(r=>{
+    r.myWrong.forEach(q=>{
+      errCount[q]++;
+      errStu[q].push(r.cls+" "+r.name);
+    });
+  });
+  let html="";
+  qs.forEach(q=>{
+    const cnt=errCount[q];
+    const stus=errStu[q].join("，");
+    html+=`
+    <div class="q-item">
+      <div class="q-title">${q}：${qName[q]} <span class="q-count">错误人数：${cnt}</span></div>
+      <div class="stu-list">${stus?"出错学生："+stus:"无出错"}</div>
+    </div>`;
+  });
+  box.innerHTML=html;
+}
+
+function clearAllData(){
+  if(!confirm("确定清空所有学生答题数据？"))return;
+  localStorage.removeItem("teacherData");
+  loadStats();
+}
+
+window.onload=loadStats;
+setInterval(loadStats,3000);
+</script>
+</body>
+</html>
